@@ -170,6 +170,8 @@
       transition: color 180ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1);
     }
 
+    .scene-nav button[data-route="meishi"] { padding-inline: 1px; }
+
     .scene-nav button:hover,
     .scene-nav button:focus-visible {
       color: #4e2d18;
@@ -331,7 +333,7 @@
       <button type="button" data-route="works">我的作品</button>
       <button type="button" data-route="about">关于我</button>
       <button type="button" data-route="contact">游戏经历</button>
-      <button type="button" data-route="trigram">落叶成卦</button>
+      <button type="button" data-route="meishi" title="下载梅事 Demo（HTML）">梅事 Demo</button>
     </nav>
 
     <div class="tooltip" id="tooltip" role="status" aria-live="polite"><span></span><small>点击进入</small></div>
@@ -406,7 +408,7 @@
       ['Monitor001|iMac|Dupli|', { label: '我的作品', route: 'works' }],
       ['Portrait_Photo', { label: '关于我', route: 'about' }],
       ['Xbox_Controller', { label: '游戏经历', route: 'contact' }],
-      ['Houseplant-bfLOqIV5uP', { label: '落叶成卦', route: 'trigram' }],
+      ['Houseplant-bfLOqIV5uP', { label: '梅事 Demo', route: 'meishi' }],
       ['Phone', { label: '下载简历', href: '../assets/resume/brynn-xu-resume.pdf' }]
     ]);
 
@@ -430,7 +432,7 @@
       ['works', 0],
       ['about', 1],
       ['contact', 2],
-      ['trigram', 3]
+      ['meishi', 3]
     ]);
 
     sceneNav.querySelectorAll('[data-route]').forEach(button => {
@@ -462,6 +464,14 @@
 
     function openInteraction(config) {
       if (!config) return;
+
+      if (config.route === 'meishi') {
+        const link = document.createElement('a');
+        link.href = '../downloads/meishi-personal.html';
+        link.download = '';
+        link.click();
+        return;
+      }
 
       if (config.href) {
         window.open(new URL(config.href, window.location.href).href, '_blank', 'noopener,noreferrer');
@@ -640,7 +650,7 @@
         nextMotion.target = 1.055;
         nextMotion.velocity += 0.95;
         tooltipLabel.textContent = nextMotion.config.label;
-        tooltipAction.textContent = nextMotion.config.href ? '点击打开' : '点击进入';
+        tooltipAction.textContent = nextMotion.config.route === 'meishi' ? '点击下载 HTML' : nextMotion.config.href ? '点击打开' : '点击进入';
         tooltip.classList.add('is-visible');
         canvas.style.cursor = 'pointer';
       } else {
@@ -726,7 +736,8 @@
       pointer.set(2, 2);
       setHoveredObject(null);
     });
-    canvas.addEventListener('click', () => {
+    canvas.addEventListener('click', event => {
+      updatePointer(event);
       const selected = hitTest();
       if (selected) openInteraction(hoverMotion.get(selected).config);
     });
